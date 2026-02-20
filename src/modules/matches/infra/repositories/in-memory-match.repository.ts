@@ -6,7 +6,7 @@ import { IMatchRepository } from '@/modules/matches/domain/ports/i-match.reposit
 export class InMemoryMatchRepository implements IMatchRepository {
   private readonly matches = new Map<string, Match>();
 
-  replaceAll(matches: Match[]): void {
+  async replaceAll(matches: Match[]): Promise<void> {
     this.matches.clear();
 
     for (const match of matches) {
@@ -14,11 +14,11 @@ export class InMemoryMatchRepository implements IMatchRepository {
     }
   }
 
-  findById(matchId: string): Match | null {
+  async findById(matchId: string): Promise<Match | null> {
     return this.matches.get(matchId) ?? null;
   }
 
-  findAll(): Match[] {
+  async findAll(): Promise<Match[]> {
     return Array.from(this.matches.values());
   }
 }

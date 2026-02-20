@@ -473,9 +473,9 @@ Legenda:
 - [x] [P0] Implementar `GET /api/v1/matches` com paginação e filtro básico.
 
 ### M2 - Persistência, idempotência e segurança
-- [ ] [P0] Implementar entidades TypeORM: `imported_files`, `matches`, `players`, `match_players`, `kill_events`.
-- [ ] [P0] Implementar migrações iniciais com índices para consulta de ranking.
-- [ ] [P0] Implementar idempotência por hash único em `imported_files`.
+- [x] [P0] Implementar entidades TypeORM: `imported_files`, `matches`, `players`, `match_players`, `kill_events`.
+- [x] [P0] Implementar migrações iniciais com índices para consulta de ranking.
+- [x] [P0] Implementar idempotência por hash único em `imported_files`.
 - [ ] [P0] Implementar autenticação JWT local.
 - [ ] [P0] Implementar RBAC para `Admin`, `Analista`, `Leitor`.
 - [ ] [P0] Implementar guards por rota para enforcement de permissões.

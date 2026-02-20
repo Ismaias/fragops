@@ -19,7 +19,7 @@ export class MatchQueryService implements IMatchQueryService {
     const safePage = normalizePage(page);
     const safeLimit = normalizeLimit(limit);
 
-    const snapshots = this.matchRepository.findAll().map((match) => match.toSnapshot());
+    const snapshots = (await this.matchRepository.findAll()).map((match) => match.toSnapshot());
     const filtered = filterMatches(snapshots, filters);
     const start = (safePage - 1) * safeLimit;
 
@@ -27,12 +27,12 @@ export class MatchQueryService implements IMatchQueryService {
   }
 
   async countMatches(filters?: MatchFilters): Promise<number> {
-    const snapshots = this.matchRepository.findAll().map((match) => match.toSnapshot());
+    const snapshots = (await this.matchRepository.findAll()).map((match) => match.toSnapshot());
     return filterMatches(snapshots, filters).length;
   }
 
   async getMatchById(matchId: string): Promise<MatchSummary | null> {
-    const match = this.matchRepository.findById(matchId);
+    const match = await this.matchRepository.findById(matchId);
     return match ? toSummary(match.toSnapshot()) : null;
   }
 }

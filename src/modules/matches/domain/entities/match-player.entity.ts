@@ -7,6 +7,15 @@ export class MatchPlayer {
 
   constructor(private readonly nickname: string) {}
 
+  static rehydrate(snapshot: MatchPlayerSnapshot): MatchPlayer {
+    const player = new MatchPlayer(snapshot.nickname);
+    player.frags = snapshot.frags;
+    player.deaths = snapshot.deaths;
+    player.score = snapshot.score;
+
+    return player;
+  }
+
   registerFrag(): void {
     this.frags += 1;
     this.score += 1;

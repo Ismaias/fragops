@@ -76,6 +76,61 @@ describe('Match entity', () => {
       expect.objectContaining({ nickname: 'Alpha', frags: 2, deaths: 1, position: 3 }),
     ]);
   });
+
+  it('stores kill events with weapon and cause', () => {
+    const match = Match.start('777', utc('2019-04-26T12:00:00Z'));
+
+    match.registerPlayerKill('Alpha', 'Bravo', utc('2019-04-26T12:00:01Z'), 'M16');
+    match.registerWorldKill('Bravo', utc('2019-04-26T12:00:02Z'), 'DROWN');
+
+    expect(match.getKillEvents()).toEqual([
+      expect.objectContaining({
+        killerNickname: 'Alpha',
+        victimNickname: 'Bravo',
+        weapon: 'M16',
+        cause: null,
+        isWorldKill: false,
+      }),
+      expect.objectContaining({
+        killerNickname: null,
+        victimNickname: 'Bravo',
+        weapon: null,
+        cause: 'DROWN',
+        isWorldKill: true,
+      }),
+    ]);
+  });
+
+  it('rehydrates persisted snapshot without changing ranking behavior', () => {
+    const match = Match.rehydrate({
+      matchId: '888',
+      startedAt: utc('2019-04-26T12:00:00Z'),
+      endedAt: utc('2019-04-26T12:10:00Z'),
+      status: 'invalid',
+      invalidReason: 'player_limit_exceeded',
+      players: [
+        { nickname: 'Alpha', frags: 3, deaths: 1, score: 3 },
+        { nickname: 'Bravo', frags: 3, deaths: 0, score: 3 },
+      ],
+      killEvents: [],
+    });
+
+    expect(match.toSnapshot()).toEqual(
+      expect.objectContaining({
+        matchId: '888',
+        status: 'invalid',
+        invalidReason: 'player_limit_exceeded',
+      }),
+    );
+    expect(match.toRankingPlayers()[0]).toEqual(
+      expect.objectContaining({
+        nickname: 'Bravo',
+        frags: 3,
+        deaths: 0,
+        position: 1,
+      }),
+    );
+  });
 });
 
 function utc(isoDate: string): Date {

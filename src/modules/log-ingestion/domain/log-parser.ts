@@ -80,13 +80,18 @@ class LogParser {
         playerKill.groups.killer,
         playerKill.groups.victim,
         parseLogDate(playerKill.groups.date),
+        playerKill.groups.weapon,
       );
       return;
     }
 
     const worldKill = line.match(WORLD_KILL_REGEX);
     if (worldKill?.groups) {
-      this.currentMatch.registerWorldKill(worldKill.groups.victim, parseLogDate(worldKill.groups.date));
+      this.currentMatch.registerWorldKill(
+        worldKill.groups.victim,
+        parseLogDate(worldKill.groups.date),
+        worldKill.groups.cause,
+      );
     }
   }
 

@@ -1,5 +1,7 @@
 import { MatchPlayer } from '@/modules/matches/domain/entities/match-player.entity';
 import {
+  MatchKillEventSnapshot,
+  MatchRehydrateInput,
   MatchRankingPlayerSnapshot,
   MatchSnapshot,
   MatchStatus,
@@ -10,6 +12,7 @@ export class Match {
   private status: MatchStatus = 'valid';
   private invalidReason?: string;
   private readonly players = new Map<string, MatchPlayer>();
+  private readonly killEvents: MatchKillEventSnapshot[] = [];
   private lastTimestamp: Date;
 
   private constructor(
@@ -23,6 +26,25 @@ export class Match {
     return new Match(matchId, startedAt);
   }
 
+  static rehydrate(input: MatchRehydrateInput): Match {
+    const match = new Match(input.matchId, input.startedAt);
+    match.endedAt = input.endedAt;
+    match.lastTimestamp = input.endedAt.getTime() > input.startedAt.getTime() ? input.endedAt : input.startedAt;
+    match.status = input.status;
+    match.invalidReason = input.invalidReason;
+
+    for (const playerSnapshot of input.players) {
+      const player = MatchPlayer.rehydrate(playerSnapshot);
+      match.players.set(playerSnapshot.nickname, player);
+    }
+
+    for (const killEvent of input.killEvents ?? []) {
+      match.killEvents.push({ ...killEvent });
+    }
+
+    return match;
+  }
+
   getId(): string {
     return this.matchId;
   }
@@ -31,15 +53,33 @@ export class Match {
     return this.status === 'valid';
   }
 
-  registerPlayerKill(killer: string, victim: string, eventDate: Date): void {
+  registerPlayerKill(killer: string, victim: string, eventDate: Date, weapon?: string): void {
     this.validateTimeOrder(eventDate);
     this.getOrCreatePlayer(killer).registerFrag();
     this.getOrCreatePlayer(victim).registerDeath();
+    this.killEvents.push({
+      occurredAt: eventDate.toISOString(),
+      killerNickname: killer,
+      victimNickname: victim,
+      weapon: weapon ?? null,
+      cause: null,
+      isWorldKill: false,
+      isFriendlyFire: false,
+    });
   }
 
-  registerWorldKill(victim: string, eventDate: Date): void {
+  registerWorldKill(victim: string, eventDate: Date, cause?: string): void {
     this.validateTimeOrder(eventDate);
     this.getOrCreatePlayer(victim).registerDeath();
+    this.killEvents.push({
+      occurredAt: eventDate.toISOString(),
+      killerNickname: null,
+      victimNickname: victim,
+      weapon: null,
+      cause: cause ?? null,
+      isWorldKill: true,
+      isFriendlyFire: false,
+    });
   }
 
   close(closedMatchId: string, endDate: Date): void {
@@ -90,6 +130,10 @@ export class Match {
       invalidReason: this.invalidReason,
       players: Array.from(this.players.values()).map((player) => player.toSnapshot()),
     };
+  }
+
+  getKillEvents(): MatchKillEventSnapshot[] {
+    return this.killEvents.map((killEvent) => ({ ...killEvent }));
   }
 
   private getOrCreatePlayer(nickname: string): MatchPlayer {

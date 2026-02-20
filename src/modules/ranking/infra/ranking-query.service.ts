@@ -14,7 +14,7 @@ export class RankingQueryService implements IRankingQueryService {
   ) {}
 
   async getRankingByMatchId(matchId: string): Promise<MatchRanking | null> {
-    const match = this.matchRepository.findById(matchId);
+    const match = await this.matchRepository.findById(matchId);
 
     if (!match) {
       return null;

@@ -15,6 +15,16 @@ export interface MatchRankingPlayerSnapshot {
   position: number;
 }
 
+export interface MatchKillEventSnapshot {
+  occurredAt: string;
+  killerNickname: string | null;
+  victimNickname: string;
+  weapon: string | null;
+  cause: string | null;
+  isWorldKill: boolean;
+  isFriendlyFire: boolean;
+}
+
 export interface MatchSnapshot {
   matchId: string;
   startedAt: string;
@@ -22,4 +32,14 @@ export interface MatchSnapshot {
   status: MatchStatus;
   invalidReason?: string;
   players: MatchPlayerSnapshot[];
+}
+
+export interface MatchRehydrateInput {
+  matchId: string;
+  startedAt: Date;
+  endedAt: Date;
+  status: MatchStatus;
+  invalidReason?: string;
+  players: MatchPlayerSnapshot[];
+  killEvents?: MatchKillEventSnapshot[];
 }
