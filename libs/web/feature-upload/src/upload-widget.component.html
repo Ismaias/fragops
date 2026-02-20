@@ -1,0 +1,40 @@
+<web-ui-card
+  title="Upload de log"
+  subtitle="Envie um arquivo .log ou .txt com até 10 MB para processar as partidas."
+>
+  <div class="upload-form">
+    <label class="upload-form__label" for="log-file">Arquivo de log</label>
+    <input
+      id="log-file"
+      type="file"
+      accept=".log,.txt"
+      (change)="onFileSelected($event)"
+      data-testid="upload-file-input"
+    />
+
+    @if (selectedFile) {
+      <p class="upload-form__file-name" data-testid="upload-selected-file">{{ selectedFile.name }}</p>
+    }
+
+    <button
+      type="button"
+      (click)="submit()"
+      [disabled]="loading"
+      data-testid="upload-submit-button"
+    >
+      Enviar log
+    </button>
+
+    @if (loading) {
+      <web-ui-loading message="Processando arquivo..." />
+    }
+
+    @if (successMessage) {
+      <web-ui-alert variant="success" [message]="successMessage" />
+    }
+
+    @if (errorMessage) {
+      <web-ui-alert variant="error" [message]="errorMessage" />
+    }
+  </div>
+</web-ui-card>

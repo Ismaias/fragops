@@ -1,0 +1,90 @@
+<web-ui-card
+  title="Partidas"
+  subtitle="Filtre por status e matchId para navegar no histórico processado."
+>
+  <div class="matches-toolbar">
+    <label>
+      Match ID
+      <input
+        type="text"
+        [(ngModel)]="query.matchId"
+        placeholder="Ex.: 100"
+        data-testid="matches-filter-match-id"
+      />
+    </label>
+
+    <label>
+      Status
+      <select [(ngModel)]="query.status" data-testid="matches-filter-status">
+        <option [ngValue]="undefined">todos</option>
+        <option value="valid">valid</option>
+        <option value="invalid">invalid</option>
+      </select>
+    </label>
+
+    <label>
+      Limite
+      <select [(ngModel)]="query.limit" (change)="onLimitChange()" data-testid="matches-filter-limit">
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+      </select>
+    </label>
+
+    <button type="button" (click)="applyFilters()" data-testid="matches-filter-apply">Aplicar</button>
+  </div>
+
+  @if (loading) {
+    <web-ui-loading message="Carregando partidas..." />
+  }
+
+  @if (errorMessage) {
+    <web-ui-alert variant="error" [message]="errorMessage" />
+  }
+
+  @if (!loading && !errorMessage && response.items.length === 0) {
+    <web-ui-empty-state
+      title="Nenhuma partida encontrada"
+      description="Ajuste os filtros ou envie novos logs para gerar partidas."
+    />
+  }
+
+  @if (!loading && response.items.length > 0) {
+    <div class="matches-table-wrapper">
+      <table class="matches-table" data-testid="matches-table">
+        <thead>
+          <tr>
+            <th>Match ID</th>
+            <th>Jogadores</th>
+            <th>Início</th>
+            <th>Fim</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of response.items; track item.matchId) {
+            <tr
+              (click)="selectMatch(item)"
+              [class.matches-table__row--selected]="selectedMatchId === item.matchId"
+              data-testid="matches-row"
+            >
+              <td>{{ item.matchId }}</td>
+              <td>{{ item.players }}</td>
+              <td>{{ formatDate(item.startedAt) }}</td>
+              <td>{{ formatDate(item.endedAt) }}</td>
+              <td>
+                <span [class]="'matches-status matches-status--' + item.status">{{ item.status }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="matches-pagination" data-testid="matches-pagination">
+      <button type="button" (click)="goToPreviousPage()" [disabled]="query.page <= 1">Anterior</button>
+      <span>Página {{ response.page }} · Total {{ response.total }}</span>
+      <button type="button" (click)="goToNextPage()" [disabled]="!hasNextPage">Próxima</button>
+    </footer>
+  }
+</web-ui-card>

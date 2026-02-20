@@ -1,0 +1,48 @@
+<web-ui-card
+  title="Ranking da partida"
+  subtitle="Selecione uma partida válida para visualizar frags, deaths e score por jogador."
+>
+  @if (!selectedMatch) {
+    <web-ui-empty-state
+      title="Selecione uma partida"
+      description="Escolha uma linha na lista de partidas para carregar o ranking."
+    />
+  }
+
+  @if (warningMessage) {
+    <web-ui-alert variant="warning" [message]="warningMessage" data-testid="ranking-warning" />
+  }
+
+  @if (loading) {
+    <web-ui-loading message="Carregando ranking..." />
+  }
+
+  @if (errorMessage) {
+    <web-ui-alert variant="error" [message]="errorMessage" data-testid="ranking-error" />
+  }
+
+  @if (!loading && ranking) {
+    <table class="ranking-table" data-testid="ranking-table">
+      <thead>
+        <tr>
+          <th>Posição</th>
+          <th>Jogador</th>
+          <th>Frags</th>
+          <th>Deaths</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (player of ranking.players; track player.nickname) {
+          <tr>
+            <td>#{{ player.position }}</td>
+            <td>{{ player.nickname }}</td>
+            <td>{{ player.frags }}</td>
+            <td>{{ player.deaths }}</td>
+            <td>{{ player.score }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</web-ui-card>

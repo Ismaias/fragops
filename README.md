@@ -33,7 +33,7 @@ cp .env.example .env
 
 3. Ajuste o arquivo `.env` conforme seu banco PostgreSQL.
 
-## Execução
+## Execução API
 
 ```bash
 npm run start:dev
@@ -41,11 +41,24 @@ npm run start:dev
 
 A API sobe por padrão em `http://localhost:3000/api/v1`.
 
+## Execução Web
+
+Em outro terminal, com a API em execução:
+
+```bash
+npx nx serve web
+```
+
+A aplicação web sobe em `http://localhost:4200`.
+
+O frontend usa proxy local (`apps/web/proxy.conf.json`) e encaminha `/api/*` para `http://localhost:3000`.
+
 ## Testes
 
 ```bash
 npm test
 npm run test:e2e
+npx nx test web
 ```
 
 ## Migrações
@@ -60,19 +73,25 @@ npm run migration:revert
 ## Estrutura modular
 
 ```text
-src/
-  modules/
-    identity-access/
-    log-ingestion/
-    matches/
-    ranking/
-    awards/
-    teams/
-    audit/
+apps/
+  api/
+    src/
+      modules/
+        identity-access/
+        log-ingestion/
+        matches/
+        ranking/
+        awards/
+        teams/
+        audit/
+      shared/
+        config/
+        kernel/
+        infra/
+  web/
+libs/
   shared/
-    config/
-    kernel/
-    infra/
+  web/
 ```
 
 ## Documentação funcional

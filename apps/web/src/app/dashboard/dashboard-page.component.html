@@ -1,0 +1,19 @@
+<div class="dashboard-page">
+  <header class="dashboard-page__header">
+    <p>FragOps</p>
+    <h1>Painel de processamento de partidas FPS</h1>
+    <span>Upload, listagem de partidas e ranking no mesmo fluxo.</span>
+  </header>
+
+  <section class="dashboard-page__grid dashboard-page__grid--top">
+    <web-feature-upload-widget (uploaded)="onUploadCompleted()" />
+    <web-feature-match-ranking [selectedMatch]="selectedMatch" [reloadToken]="reloadToken" />
+  </section>
+
+  <section class="dashboard-page__grid">
+    <web-feature-matches-list
+      [reloadToken]="reloadToken"
+      (matchSelected)="onMatchSelected($event)"
+    />
+  </section>
+</div>

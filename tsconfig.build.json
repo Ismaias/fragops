@@ -1,4 +1,10 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["node_modules", "test", "dist", "**/*spec.ts"]
+  "compilerOptions": {
+    "outDir": "./dist/apps/api",
+    "rootDir": "./apps/api/src",
+    "tsBuildInfoFile": "./dist/apps/api/tsconfig.build.tsbuildinfo"
+  },
+  "include": ["apps/api/src/**/*.ts"],
+  "exclude": ["node_modules", "apps/api/test", "dist", "**/*.spec.ts"]
 }

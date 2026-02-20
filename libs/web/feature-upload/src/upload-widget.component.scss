@@ -1,0 +1,41 @@
+.upload-form {
+  display: grid;
+  gap: 10px;
+}
+
+.upload-form__label {
+  color: #1f3550;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.upload-form input[type='file'] {
+  border: 1px solid #bfd0e4;
+  border-radius: 10px;
+  color: #19324a;
+  font-size: 0.84rem;
+  padding: 8px;
+}
+
+.upload-form__file-name {
+  color: #1f3550;
+  font-size: 0.84rem;
+  margin: 0;
+}
+
+.upload-form button {
+  background: linear-gradient(90deg, #0f6fcb, #0e5ca8);
+  border: 0;
+  border-radius: 10px;
+  color: #f8fbff;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 600;
+  justify-self: start;
+  padding: 10px 14px;
+}
+
+.upload-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}

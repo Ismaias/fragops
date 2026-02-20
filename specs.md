@@ -483,9 +483,9 @@ Legenda:
 - [ ] [P1] Implementar persistência de trilha de auditoria para ações administrativas.
 
 ### M3 - UX MVP, observabilidade e qualidade
-- [ ] [P0] Implementar UI web MVP para upload de log.
-- [ ] [P0] Implementar UI web MVP de listagem de partidas.
-- [ ] [P0] Implementar UI web MVP de ranking por partida.
+- [x] [P0] Implementar UI web MVP para upload de log.
+- [x] [P0] Implementar UI web MVP de listagem de partidas.
+- [x] [P0] Implementar UI web MVP de ranking por partida.
 - [ ] [P0] Implementar `GET /health`.
 - [ ] [P0] Implementar logs estruturados JSON com `trace_id`, `module`, `use_case`, `match_id`.
 - [ ] [P1] Implementar métricas de latência, erro e throughput.

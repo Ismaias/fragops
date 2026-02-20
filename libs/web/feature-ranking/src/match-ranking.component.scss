@@ -1,0 +1,22 @@
+.ranking-table {
+  border-collapse: collapse;
+  margin-top: 10px;
+  width: 100%;
+}
+
+.ranking-table th,
+.ranking-table td {
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.84rem;
+  padding: 10px 8px;
+  text-align: left;
+}
+
+.ranking-table th {
+  color: #3a526c;
+  font-weight: 700;
+}
+
+.ranking-table tbody tr:hover {
+  background: #f2f8ff;
+}
