@@ -1,37 +1,16 @@
-<web-ui-card
-  title="Partidas"
-  subtitle="Filtre por status e matchId para navegar no histórico processado."
->
+<web-ui-card title="Partidas ({{ response.total }})">
   <div class="matches-toolbar">
-    <label>
-      Match ID
+    <label class="matches-toolbar__search" for="matches-search">
+      <span>Buscar por Match ID</span>
       <input
+        id="matches-search"
         type="text"
         [(ngModel)]="query.matchId"
-        placeholder="Ex.: 100"
+        (ngModelChange)="onMatchIdInputChange()"
+        placeholder="Digite o match id..."
         data-testid="matches-filter-match-id"
       />
     </label>
-
-    <label>
-      Status
-      <select [(ngModel)]="query.status" data-testid="matches-filter-status">
-        <option [ngValue]="undefined">todos</option>
-        <option value="valid">valid</option>
-        <option value="invalid">invalid</option>
-      </select>
-    </label>
-
-    <label>
-      Limite
-      <select [(ngModel)]="query.limit" (change)="onLimitChange()" data-testid="matches-filter-limit">
-        <option [ngValue]="10">10</option>
-        <option [ngValue]="20">20</option>
-        <option [ngValue]="50">50</option>
-      </select>
-    </label>
-
-    <button type="button" (click)="applyFilters()" data-testid="matches-filter-apply">Aplicar</button>
   </div>
 
   @if (loading) {
@@ -45,7 +24,7 @@
   @if (!loading && !errorMessage && response.items.length === 0) {
     <web-ui-empty-state
       title="Nenhuma partida encontrada"
-      description="Ajuste os filtros ou envie novos logs para gerar partidas."
+      description="Ajuste a busca por Match ID ou envie novos logs para gerar partidas."
     />
   }
 
@@ -54,10 +33,9 @@
       <table class="matches-table" data-testid="matches-table">
         <thead>
           <tr>
+            <th>Data / Hora</th>
             <th>Match ID</th>
             <th>Jogadores</th>
-            <th>Início</th>
-            <th>Fim</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -65,15 +43,18 @@
           @for (item of response.items; track item.matchId) {
             <tr
               (click)="selectMatch(item)"
-              [class.matches-table__row--selected]="selectedMatchId === item.matchId"
+              [class.matches-table__row--selected]="
+                selectedMatchId === item.matchId
+              "
               data-testid="matches-row"
             >
-              <td>{{ item.matchId }}</td>
-              <td>{{ item.players }}</td>
               <td>{{ formatDate(item.startedAt) }}</td>
-              <td>{{ formatDate(item.endedAt) }}</td>
+              <td class="matches-table__match-id">{{ item.matchId }}</td>
+              <td>{{ item.players }}</td>
               <td>
-                <span [class]="'matches-status matches-status--' + item.status">{{ item.status }}</span>
+                <span [class]="'matches-status matches-status--' + item.status">
+                  {{ statusLabel(item.status) }}
+                </span>
               </td>
             </tr>
           }
@@ -82,9 +63,29 @@
     </div>
 
     <footer class="matches-pagination" data-testid="matches-pagination">
-      <button type="button" (click)="goToPreviousPage()" [disabled]="query.page <= 1">Anterior</button>
-      <span>Página {{ response.page }} · Total {{ response.total }}</span>
-      <button type="button" (click)="goToNextPage()" [disabled]="!hasNextPage">Próxima</button>
+      <button
+        type="button"
+        (click)="goToPreviousPage()"
+        [disabled]="query.page <= 1"
+      >
+        Anterior
+      </button>
+
+      <div class="matches-pagination__numbers">
+        @for (page of visiblePages; track page) {
+          <button
+            type="button"
+            [class.matches-pagination__page--active]="isSelectedPage(page)"
+            (click)="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        }
+      </div>
+
+      <button type="button" (click)="goToNextPage()" [disabled]="!hasNextPage">
+        Próximo
+      </button>
     </footer>
   }
 </web-ui-card>

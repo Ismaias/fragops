@@ -1,28 +1,39 @@
-<web-ui-card
-  title="Upload de log"
-  subtitle="Envie um arquivo .log ou .txt com até 10 MB para processar as partidas."
->
-  <div class="upload-form">
-    <label class="upload-form__label" for="log-file">Arquivo de log</label>
-    <input
-      id="log-file"
-      type="file"
-      accept=".log,.txt"
-      (change)="onFileSelected($event)"
-      data-testid="upload-file-input"
-    />
-
-    @if (selectedFile) {
-      <p class="upload-form__file-name" data-testid="upload-selected-file">{{ selectedFile.name }}</p>
-    }
+<web-ui-card title="Importar Log">
+  <div class="upload-widget">
+    <label class="upload-dropzone" for="log-file">
+      <input
+        id="log-file"
+        class="upload-dropzone__input"
+        type="file"
+        accept=".log,.txt"
+        (change)="onFileSelected($event)"
+        data-testid="upload-file-input"
+      />
+      <span class="upload-dropzone__icon" aria-hidden="true">⇪</span>
+      <span class="upload-dropzone__title"
+        >Arraste seu arquivo .log aqui ou clique para selecionar.</span
+      >
+      <span class="upload-dropzone__description">
+        Ao concluir, as partidas aparecem automaticamente no painel ao lado.
+      </span>
+      @if (selectedFile) {
+        <span
+          class="upload-dropzone__filename"
+          data-testid="upload-selected-file"
+        >
+          Selecionado: {{ selectedFile.name }}
+        </span>
+      }
+    </label>
 
     <button
+      class="upload-widget__submit"
       type="button"
       (click)="submit()"
       [disabled]="loading"
       data-testid="upload-submit-button"
     >
-      Enviar log
+      Enviar e processar
     </button>
 
     @if (loading) {
@@ -37,4 +48,44 @@
       <web-ui-alert variant="error" [message]="errorMessage" />
     }
   </div>
+
+  <section class="upload-history">
+    <h3>Histórico de Importações</h3>
+
+    @if (historyItems.length === 0) {
+      <p class="upload-history__empty">Nenhuma importação nesta sessão.</p>
+    }
+
+    @if (historyItems.length > 0) {
+      <div class="upload-history__table-wrapper">
+        <table class="upload-history__table" data-testid="upload-history-table">
+          <thead>
+            <tr>
+              <th>Data / Hora</th>
+              <th>Arquivo</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of historyItems; track item.id) {
+              <tr>
+                <td>{{ formatDate(item.requestedAt) }}</td>
+                <td>{{ item.fileName }}</td>
+                <td>
+                  <span
+                    [class]="
+                      'upload-history__status upload-history__status--' +
+                      item.status
+                    "
+                  >
+                    {{ getStatusLabel(item.status) }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
 </web-ui-card>

@@ -21,7 +21,9 @@ describe('UploadWidgetComponent', () => {
     const fixture = TestBed.createComponent(UploadWidgetComponent);
     const component = fixture.componentInstance;
 
-    component.selectedFile = new File(['data'], 'sample.csv', { type: 'text/csv' });
+    component.selectedFile = new File(['data'], 'sample.csv', {
+      type: 'text/csv',
+    });
     component.submit();
 
     expect(apiSpy.uploadLog).not.toHaveBeenCalled();
@@ -33,7 +35,9 @@ describe('UploadWidgetComponent', () => {
     const component = fixture.componentInstance;
 
     const payload = new Uint8Array(10 * 1024 * 1024 + 1);
-    component.selectedFile = new File([payload], 'large.log', { type: 'text/plain' });
+    component.selectedFile = new File([payload], 'large.log', {
+      type: 'text/plain',
+    });
     component.submit();
 
     expect(apiSpy.uploadLog).not.toHaveBeenCalled();
@@ -54,7 +58,9 @@ describe('UploadWidgetComponent', () => {
       }),
     );
 
-    component.selectedFile = new File(['ok'], 'valid.log', { type: 'text/plain' });
+    component.selectedFile = new File(['ok'], 'valid.log', {
+      type: 'text/plain',
+    });
     component.submit();
 
     expect(emitSpy).toHaveBeenCalledTimes(1);
@@ -71,9 +77,32 @@ describe('UploadWidgetComponent', () => {
       })),
     );
 
-    component.selectedFile = new File(['ok'], 'valid.log', { type: 'text/plain' });
+    component.selectedFile = new File(['ok'], 'valid.log', {
+      type: 'text/plain',
+    });
     component.submit();
 
     expect(component.errorMessage).toBe('File exceeds the 10 MB limit.');
+  });
+
+  it('stores import history entries in memory', () => {
+    const fixture = TestBed.createComponent(UploadWidgetComponent);
+    const component = fixture.componentInstance;
+
+    apiSpy.uploadLog.mockReturnValue(
+      of({
+        importId: 'id-1',
+        status: 'processed',
+        matchesProcessed: 1,
+      }),
+    );
+
+    component.selectedFile = new File(['ok'], 'valid.log', {
+      type: 'text/plain',
+    });
+    component.submit();
+
+    expect(component.historyItems.length).toBe(1);
+    expect(component.historyItems[0].status).toBe('success');
   });
 });

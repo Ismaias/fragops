@@ -46,7 +46,9 @@ describe('MatchRankingComponent', () => {
     apiSpy.getMatchRanking.mockReturnValue(
       of({
         matchId: '100',
-        players: [{ nickname: 'Alpha', frags: 2, deaths: 1, score: 2, position: 1 }],
+        players: [
+          { nickname: 'Alpha', frags: 2, deaths: 1, score: 2, position: 1 },
+        ],
       }),
     );
 
@@ -78,7 +80,9 @@ describe('MatchRankingComponent', () => {
     apiSpy.getMatchRanking.mockReturnValue(
       of({
         matchId: '100',
-        players: [{ nickname: 'Alpha', frags: 2, deaths: 1, score: 2, position: 1 }],
+        players: [
+          { nickname: 'Alpha', frags: 2, deaths: 1, score: 2, position: 1 },
+        ],
       }),
     );
 
@@ -113,5 +117,20 @@ describe('MatchRankingComponent', () => {
     });
 
     expect(apiSpy.getMatchRanking).toHaveBeenCalledTimes(2);
+  });
+
+  it('formats KID with two decimal places', () => {
+    const fixture = TestBed.createComponent(MatchRankingComponent);
+    const component = fixture.componentInstance;
+
+    const value = component.formatKid({
+      nickname: 'Alpha',
+      frags: 5,
+      deaths: 2,
+      score: 5,
+      position: 1,
+    });
+
+    expect(value).toBe('2,50');
   });
 });

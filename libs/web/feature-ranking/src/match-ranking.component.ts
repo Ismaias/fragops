@@ -1,13 +1,36 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  Input,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import { FragOpsApiService } from '@web/data-access-api';
-import { ApiError, MatchRankingResponse, MatchSummary } from '@shared/contracts';
-import { AlertComponent, CardComponent, EmptyStateComponent, LoadingComponent } from '@web/ui';
+import {
+  ApiError,
+  MatchRankingPlayer,
+  MatchRankingResponse,
+  MatchSummary,
+} from '@shared/contracts';
+import { formatDateTime } from '@shared/utils';
+import {
+  AlertComponent,
+  CardComponent,
+  EmptyStateComponent,
+  LoadingComponent,
+} from '@web/ui';
 
 @Component({
   selector: 'web-feature-match-ranking',
   standalone: true,
-  imports: [CommonModule, CardComponent, AlertComponent, EmptyStateComponent, LoadingComponent],
+  imports: [
+    CommonModule,
+    CardComponent,
+    AlertComponent,
+    EmptyStateComponent,
+    LoadingComponent,
+  ],
   templateUrl: './match-ranking.component.html',
   styleUrl: './match-ranking.component.scss',
 })
@@ -29,6 +52,18 @@ export class MatchRankingComponent implements OnChanges {
     if (changes['selectedMatch'] || changes['reloadToken']) {
       this.loadRanking();
     }
+  }
+
+  formatMatchDate(value: string): string {
+    return formatDateTime(value);
+  }
+
+  formatKid(player: MatchRankingPlayer): string {
+    const ratio = player.frags / Math.max(player.deaths, 1);
+    return ratio.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   }
 
   private loadRanking(): void {

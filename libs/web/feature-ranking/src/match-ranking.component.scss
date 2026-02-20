@@ -1,22 +1,62 @@
+.ranking-context {
+  align-items: flex-start;
+  background: linear-gradient(180deg, #132045cf, #0f1939cf);
+  border: 1px solid #3f5793;
+  border-radius: 10px;
+  display: block;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+}
+
+.ranking-context p {
+  color: var(--text-default);
+  font-size: 0.94rem;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.ranking-context strong {
+  color: var(--text-strong);
+}
+
+.ranking-table-wrapper {
+  overflow-x: auto;
+}
+
 .ranking-table {
   border-collapse: collapse;
-  margin-top: 10px;
   width: 100%;
 }
 
 .ranking-table th,
 .ranking-table td {
-  border-bottom: 1px solid #e2e8f0;
-  font-size: 0.84rem;
-  padding: 10px 8px;
+  border-bottom: 1px solid #30437299;
+  color: var(--text-default);
+  font-size: 0.95rem;
+  padding: 11px 8px;
   text-align: left;
+  white-space: nowrap;
 }
 
 .ranking-table th {
-  color: #3a526c;
-  font-weight: 700;
+  color: #a9bee9;
+  font-size: 0.91rem;
+  font-weight: 600;
 }
 
 .ranking-table tbody tr:hover {
-  background: #f2f8ff;
+  background: #1b2a5757;
+}
+
+.ranking-table__position {
+  color: var(--text-strong);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .ranking-table th,
+  .ranking-table td {
+    font-size: 0.86rem;
+  }
 }

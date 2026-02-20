@@ -1,7 +1,4 @@
-<web-ui-card
-  title="Ranking da partida"
-  subtitle="Selecione uma partida válida para visualizar frags, deaths e score por jogador."
->
+<web-ui-card title="Ranking da Partida">
   @if (!selectedMatch) {
     <web-ui-empty-state
       title="Selecione uma partida"
@@ -10,39 +7,63 @@
   }
 
   @if (warningMessage) {
-    <web-ui-alert variant="warning" [message]="warningMessage" data-testid="ranking-warning" />
+    <web-ui-alert
+      variant="warning"
+      [message]="warningMessage"
+      data-testid="ranking-warning"
+    />
+  }
+
+  @if (errorMessage) {
+    <web-ui-alert
+      variant="error"
+      [message]="errorMessage"
+      data-testid="ranking-error"
+    />
+  }
+
+  @if (selectedMatch) {
+    <section class="ranking-context">
+      <p>
+        Match ID <strong>{{ selectedMatch.matchId }}</strong> · Status
+        <strong>{{
+          selectedMatch.status === 'valid' ? 'Válida' : 'Inválida'
+        }}</strong>
+        · Início <strong>{{ formatMatchDate(selectedMatch.startedAt) }}</strong>
+      </p>
+    </section>
   }
 
   @if (loading) {
     <web-ui-loading message="Carregando ranking..." />
   }
 
-  @if (errorMessage) {
-    <web-ui-alert variant="error" [message]="errorMessage" data-testid="ranking-error" />
-  }
-
   @if (!loading && ranking) {
-    <table class="ranking-table" data-testid="ranking-table">
-      <thead>
-        <tr>
-          <th>Posição</th>
-          <th>Jogador</th>
-          <th>Frags</th>
-          <th>Deaths</th>
-          <th>Score</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (player of ranking.players; track player.nickname) {
+    <div class="ranking-table-wrapper">
+      <table class="ranking-table" data-testid="ranking-table">
+        <thead>
           <tr>
-            <td>#{{ player.position }}</td>
-            <td>{{ player.nickname }}</td>
-            <td>{{ player.frags }}</td>
-            <td>{{ player.deaths }}</td>
-            <td>{{ player.score }}</td>
+            <th>Rank</th>
+            <th>Jogador</th>
+            <th>Kills</th>
+            <th>Deaths</th>
+            <th>KID</th>
+            <th>Score</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (player of ranking.players; track player.nickname) {
+            <tr>
+              <td class="ranking-table__position">{{ player.position }}</td>
+              <td>{{ player.nickname }}</td>
+              <td>{{ player.frags }}</td>
+              <td>{{ player.deaths }}</td>
+              <td>{{ formatKid(player) }}</td>
+              <td>{{ player.score }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </web-ui-card>

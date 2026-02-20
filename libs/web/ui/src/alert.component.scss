@@ -1,31 +1,32 @@
 .ui-alert {
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
-  font-size: 0.84rem;
+  font-size: 0.88rem;
+  font-weight: 600;
   margin-top: 10px;
   padding: 10px 12px;
 }
 
 .ui-alert--success {
-  background: #e9f9ef;
-  border-color: #9bd8af;
-  color: #14532d;
+  background: #0f2a1fcc;
+  border-color: #2e8f5a;
+  color: #99f1bf;
 }
 
 .ui-alert--error {
-  background: #fdebec;
-  border-color: #f3afb5;
-  color: #7f1d1d;
+  background: #321a24cc;
+  border-color: #a34f6c;
+  color: #ffb6bf;
 }
 
 .ui-alert--warning {
-  background: #fff8e6;
-  border-color: #ffd580;
-  color: #78350f;
+  background: #2f2715cc;
+  border-color: #ab8843;
+  color: #ffd693;
 }
 
 .ui-alert--info {
-  background: #e7f2ff;
-  border-color: #a4c9ee;
-  color: #123a61;
+  background: #0f2441cc;
+  border-color: #3d6ca6;
+  color: #aad4ff;
 }

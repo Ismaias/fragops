@@ -1,14 +1,16 @@
 .ui-loading {
   align-items: center;
-  color: #1e3a5f;
+  color: #acc6f7;
   display: inline-flex;
-  font-size: 0.84rem;
+  font-size: 0.86rem;
+  font-weight: 600;
   gap: 8px;
 }
 
 .ui-loading__dot {
   animation: pulse 900ms ease-in-out infinite;
-  background: #1d4c88;
+  background: linear-gradient(180deg, #5ca4ff, #2f6dff);
+  box-shadow: 0 0 0 4px #2f6dff2e;
   border-radius: 50%;
   display: inline-block;
   height: 8px;

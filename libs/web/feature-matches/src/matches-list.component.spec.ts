@@ -43,24 +43,24 @@ describe('MatchesListComponent', () => {
     });
   });
 
-  it('applies filters and resets page to 1', () => {
+  it('searches by match id while typing', () => {
+    jest.useFakeTimers();
+
     const fixture = TestBed.createComponent(MatchesListComponent);
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
-    component.query.page = 3;
     component.query.matchId = '100';
-    component.query.status = 'invalid';
+    component.onMatchIdInputChange();
+    jest.advanceTimersByTime(300);
 
-    component.applyFilters();
-
-    expect(component.query.page).toBe(1);
     expect(apiSpy.listMatches).toHaveBeenLastCalledWith({
       page: 1,
       limit: 20,
-      status: 'invalid',
       matchId: '100',
     });
+
+    jest.useRealTimers();
   });
 
   it('emits selected match', () => {

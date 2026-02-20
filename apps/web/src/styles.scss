@@ -1,28 +1,69 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
 
 :root {
-  --bg-1: #ecf4ff;
-  --bg-2: #f8fbff;
-  --text: #10263d;
+  --bg-900: #06091a;
+  --bg-850: #0a1030;
+  --bg-800: #0f1634;
+  --surface-700: #101c43cc;
+  --surface-650: #131f4dd6;
+  --surface-600: #1a2758e6;
+  --border-soft: #445b9e80;
+  --border-strong: #5a75bf8c;
+  --text-strong: #e8f0ff;
+  --text-default: #ced8f7;
+  --text-muted: #a8b4d6;
+  --accent-500: #2f6dff;
+  --accent-450: #3d81ff;
+  --accent-300: #6ab6ff;
+  --success-500: #44dc86;
+  --danger-500: #ff5d70;
+  --warning-500: #f8ba4b;
+  --radius-lg: 16px;
+  --radius-md: 10px;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
   background:
-    radial-gradient(circle at 10% 10%, #d4ebff 0%, transparent 28%),
-    radial-gradient(circle at 80% 0%, #dbf5f1 0%, transparent 30%),
-    linear-gradient(170deg, var(--bg-1), var(--bg-2));
-  color: var(--text);
-  font-family: 'Space Grotesk', sans-serif;
+    radial-gradient(circle at 16% 12%, #2c4cc426 0%, transparent 34%),
+    radial-gradient(circle at 82% -4%, #406dcf1f 0%, transparent 30%),
+    radial-gradient(circle at 52% 88%, #11275d26 0%, transparent 40%),
+    linear-gradient(165deg, var(--bg-900), var(--bg-800) 55%, var(--bg-850));
+  color: var(--text-default);
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 0.01em;
   margin: 0;
-  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font-family: inherit;
 }
 
 button,
 input,
 select {
-  font-family: inherit;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    background 120ms ease,
+    color 120ms ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-300);
+  outline-offset: 2px;
 }

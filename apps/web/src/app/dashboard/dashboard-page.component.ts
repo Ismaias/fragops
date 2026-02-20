@@ -8,7 +8,12 @@ import { UploadWidgetComponent } from '@web/feature-upload';
 @Component({
   selector: 'app-dashboard-page',
   standalone: true,
-  imports: [CommonModule, UploadWidgetComponent, MatchesListComponent, MatchRankingComponent],
+  imports: [
+    CommonModule,
+    UploadWidgetComponent,
+    MatchesListComponent,
+    MatchRankingComponent,
+  ],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.scss',
 })

@@ -1,24 +1,26 @@
 .ui-empty-state {
-  background: repeating-linear-gradient(
-    -45deg,
-    #f7fbff,
-    #f7fbff 10px,
-    #eff6fc 10px,
-    #eff6fc 20px
-  );
-  border: 1px dashed #bfd0e3;
-  border-radius: 12px;
+  background:
+    linear-gradient(180deg, #131e45e0, #121a39e0),
+    repeating-linear-gradient(
+      -45deg,
+      #ffffff08,
+      #ffffff08 10px,
+      #00000000 10px,
+      #00000000 20px
+    );
+  border: 1px dashed #4a619f;
+  border-radius: var(--radius-md);
   padding: 16px;
 }
 
 .ui-empty-state h3 {
-  color: #13283d;
+  color: var(--text-strong);
   font-size: 0.95rem;
   margin: 0;
 }
 
 .ui-empty-state p {
-  color: #4f667c;
+  color: var(--text-muted);
   font-size: 0.84rem;
   margin: 6px 0 0;
 }
