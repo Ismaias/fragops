@@ -1,4 +1,7 @@
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { FragOpsApiService } from './fragops-api.service';
@@ -9,7 +12,11 @@ describe('FragOpsApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [FragOpsApiService, provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        FragOpsApiService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     });
 
     service = TestBed.inject(FragOpsApiService);
@@ -46,7 +53,9 @@ describe('FragOpsApiService', () => {
       })
       .subscribe();
 
-    const request = httpTesting.expectOne((req) => req.url === '/api/v1/matches');
+    const request = httpTesting.expectOne(
+      (req) => req.url === '/api/v1/matches',
+    );
 
     expect(request.request.params.get('page')).toBe('1');
     expect(request.request.params.get('limit')).toBe('20');
@@ -64,9 +73,31 @@ describe('FragOpsApiService', () => {
       })
       .subscribe();
 
-    const request = httpTesting.expectOne('/api/v1/matches?page=1&limit=20&status=invalid');
+    const request = httpTesting.expectOne(
+      '/api/v1/matches?page=1&limit=20&status=invalid',
+    );
     expect(request.request.method).toBe('GET');
     request.flush({ items: [], page: 1, limit: 20, total: 0 });
+  });
+
+  it('lists import history with limit query param', () => {
+    service.listImportHistory(5).subscribe((response) => {
+      expect(response).toHaveLength(1);
+      expect(response[0].id).toBe('imp-1');
+    });
+
+    const request = httpTesting.expectOne(
+      '/api/v1/logs/imports/history?limit=5',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush([
+      {
+        id: 'imp-1',
+        fileName: 'valid.log',
+        status: 'processed',
+        requestedAt: new Date().toISOString(),
+      },
+    ]);
   });
 
   it('normalizes ranking API error responses', () => {
@@ -79,7 +110,10 @@ describe('FragOpsApiService', () => {
     });
 
     const request = httpTesting.expectOne('/api/v1/matches/999/ranking');
-    request.flush({ message: 'Match not found.' }, { status: 404, statusText: 'Not Found' });
+    request.flush(
+      { message: 'Match not found.' },
+      { status: 404, statusText: 'Not Found' },
+    );
 
     expect(capturedMessage).toBe('Match not found.');
   });

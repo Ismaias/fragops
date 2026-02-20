@@ -9,6 +9,15 @@ export interface LogImportResult {
   matchesInvalid?: number;
 }
 
+export type LogImportHistoryStatus = LogImportStatus;
+
+export interface LogImportHistoryItem {
+  id: string;
+  fileName: string;
+  status: LogImportHistoryStatus;
+  requestedAt: string;
+}
+
 export interface MatchSummary {
   matchId: string;
   players: number;

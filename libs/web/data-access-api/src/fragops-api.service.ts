@@ -1,8 +1,13 @@
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  HttpParams,
+} from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
 import {
   ApiError,
+  LogImportHistoryItem,
   LogImportResult,
   MatchRankingResponse,
   MatchesListResponse,
@@ -21,11 +26,31 @@ export class FragOpsApiService {
 
     return this.http
       .post<LogImportResult>(`${API_BASE_URL}/logs/import`, formData)
-      .pipe(catchError((error: unknown) => throwError(() => normalizeApiError(error))));
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => normalizeApiError(error)),
+        ),
+      );
+  }
+
+  listImportHistory(limit = 5): Observable<LogImportHistoryItem[]> {
+    const params = new HttpParams().set('limit', String(limit));
+
+    return this.http
+      .get<LogImportHistoryItem[]>(`${API_BASE_URL}/logs/imports/history`, {
+        params,
+      })
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => normalizeApiError(error)),
+        ),
+      );
   }
 
   listMatches(query: MatchesQuery): Observable<MatchesListResponse> {
-    let params = new HttpParams().set('page', String(query.page)).set('limit', String(query.limit));
+    let params = new HttpParams()
+      .set('page', String(query.page))
+      .set('limit', String(query.limit));
 
     if (query.matchId) {
       params = params.set('matchId', query.matchId);
@@ -37,13 +62,21 @@ export class FragOpsApiService {
 
     return this.http
       .get<MatchesListResponse>(`${API_BASE_URL}/matches`, { params })
-      .pipe(catchError((error: unknown) => throwError(() => normalizeApiError(error))));
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => normalizeApiError(error)),
+        ),
+      );
   }
 
   getMatchRanking(matchId: string): Observable<MatchRankingResponse> {
     return this.http
       .get<MatchRankingResponse>(`${API_BASE_URL}/matches/${matchId}/ranking`)
-      .pipe(catchError((error: unknown) => throwError(() => normalizeApiError(error))));
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => normalizeApiError(error)),
+        ),
+      );
   }
 }
 

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LogIngestionController } from '@/modules/log-ingestion/api/log-ingestion.controller';
+import { LogImportHistoryQueryService } from '@/modules/log-ingestion/infra/log-import-history-query.service';
 import { LogImportService } from '@/modules/log-ingestion/infra/log-import.service';
 import { ImportedFileOrmEntity } from '@/modules/log-ingestion/infra/persistence/typeorm/entities';
 import { InMemoryImportedFileRepository } from '@/modules/log-ingestion/infra/repositories/in-memory-imported-file.repository';
@@ -33,7 +34,14 @@ const isTest = process.env.NODE_ENV === 'test';
           },
         ]),
     { provide: SERVICE_TOKENS.LOG_IMPORT_SERVICE, useClass: LogImportService },
+    {
+      provide: SERVICE_TOKENS.LOG_IMPORT_HISTORY_QUERY_SERVICE,
+      useClass: LogImportHistoryQueryService,
+    },
   ],
-  exports: [SERVICE_TOKENS.LOG_IMPORT_SERVICE],
+  exports: [
+    SERVICE_TOKENS.LOG_IMPORT_SERVICE,
+    SERVICE_TOKENS.LOG_IMPORT_HISTORY_QUERY_SERVICE,
+  ],
 })
 export class LogIngestionModule {}

@@ -9,6 +9,22 @@ const invalidLogFixture = resolve(
   __dirname,
   '../../api/test/e2e/fixtures/logs/invalid-time-order.log',
 );
+const overPlayersFixture = resolve(
+  __dirname,
+  '../../api/test/e2e/fixtures/logs/invalid-over-20-players.log',
+);
+const mixedFixture = resolve(
+  __dirname,
+  '../../api/test/e2e/fixtures/logs/mixed-valid-invalid.log',
+);
+const malformedFixture = resolve(
+  __dirname,
+  '../../api/test/e2e/fixtures/logs/malformed-lines.log',
+);
+const rankingOrderFixture = resolve(
+  __dirname,
+  '../../api/test/e2e/fixtures/logs/ranking-order.log',
+);
 
 test('renders top logo', async ({ page }) => {
   await page.goto('/');
@@ -48,6 +64,33 @@ test('filters matches as user types match id', async ({ page }) => {
     .getByTestId('matches-filter-match-id')
     .fill('unlikely-match-id-xyz');
   await expect(page.getByText('Nenhuma partida encontrada')).toBeVisible();
+});
+
+test('keeps persisted history after reload and limits to 5 entries', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  const fixtures = [
+    validLogFixture,
+    invalidLogFixture,
+    overPlayersFixture,
+    mixedFixture,
+    malformedFixture,
+    rankingOrderFixture,
+  ];
+
+  for (const fixture of fixtures) {
+    await page.getByTestId('upload-file-input').setInputFiles(fixture);
+    await page.getByTestId('upload-submit-button').click();
+    await expect(page.getByText(/Importação concluída/)).toBeVisible();
+  }
+
+  await expect(page.getByTestId('upload-history-row')).toHaveCount(5);
+
+  await page.reload();
+
+  await expect(page.getByTestId('upload-history-row')).toHaveCount(5);
 });
 
 test('layout stays without horizontal overflow on key breakpoints', async ({

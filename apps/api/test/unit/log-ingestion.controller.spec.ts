@@ -1,10 +1,12 @@
 import { LogIngestionController } from '@/modules/log-ingestion/api/log-ingestion.controller';
 import { ERROR_MESSAGES } from '@/shared/exceptions/error-messages';
+import type { ILogImportHistoryQueryService } from '@/modules/log-ingestion/application/contracts/i-log-import-history-query.service';
 import type { ILogImportService } from '@/modules/log-ingestion/application/contracts/i-log-import.service';
 
 describe('LogIngestionController', () => {
   let controller: LogIngestionController;
   let logImportService: jest.Mocked<ILogImportService>;
+  let logImportHistoryQueryService: jest.Mocked<ILogImportHistoryQueryService>;
 
   beforeEach(() => {
     logImportService = {
@@ -14,8 +16,26 @@ describe('LogIngestionController', () => {
         matchesProcessed: 1,
       }),
     };
+    logImportHistoryQueryService = {
+      listRecent: jest.fn().mockResolvedValue([]),
+    };
 
-    controller = new LogIngestionController(logImportService);
+    controller = new LogIngestionController(
+      logImportService,
+      logImportHistoryQueryService,
+    );
+  });
+
+  it('returns import history with default limit', async () => {
+    await controller.listImportHistory({});
+
+    expect(logImportHistoryQueryService.listRecent).toHaveBeenCalledWith(5);
+  });
+
+  it('returns import history with explicit limit', async () => {
+    await controller.listImportHistory({ limit: 3 });
+
+    expect(logImportHistoryQueryService.listRecent).toHaveBeenCalledWith(3);
   });
 
   it('returns bad request when file is missing', async () => {
@@ -63,6 +83,9 @@ describe('LogIngestionController', () => {
 
     await controller.importLog(file);
 
-    expect(logImportService.importFromContent).toHaveBeenCalledWith('sample log', 'valid.log');
+    expect(logImportService.importFromContent).toHaveBeenCalledWith(
+      'sample log',
+      'valid.log',
+    );
   });
 });

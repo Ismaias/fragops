@@ -134,14 +134,19 @@
   padding: 4px 9px;
 }
 
-.upload-history__status--success {
+.upload-history__status--processed {
   background: #123222;
   color: #96f0bc;
 }
 
-.upload-history__status--error {
+.upload-history__status--failed {
   background: #331723;
   color: #ffb6bf;
+}
+
+.upload-history__status--skipped {
+  background: #362f15;
+  color: #f6de8c;
 }
 
 .upload-history__status--processing {

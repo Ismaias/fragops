@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import {
+  ImportedFileHistoryRecord,
   IImportedFileRepository,
   UpsertImportedFileInput,
   UpsertImportedFileResult,
@@ -15,9 +16,13 @@ import {
 export class TypeOrmImportedFileRepository implements IImportedFileRepository {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
-  async upsertByHash(input: UpsertImportedFileInput): Promise<UpsertImportedFileResult> {
+  async upsertByHash(
+    input: UpsertImportedFileInput,
+  ): Promise<UpsertImportedFileResult> {
     const repository = this.dataSource.getRepository(ImportedFileOrmEntity);
-    const existing = await repository.findOne({ where: { fileHash: input.fileHash } });
+    const existing = await repository.findOne({
+      where: { fileHash: input.fileHash },
+    });
 
     if (existing) {
       existing.fileName = input.fileName;
@@ -63,5 +68,20 @@ export class TypeOrmImportedFileRepository implements IImportedFileRepository {
         processedAt: null,
       },
     );
+  }
+
+  async listRecent(limit: number): Promise<ImportedFileHistoryRecord[]> {
+    const repository = this.dataSource.getRepository(ImportedFileOrmEntity);
+    const records = await repository.find({
+      order: { updatedAt: 'DESC' },
+      take: limit,
+    });
+
+    return records.map((record) => ({
+      id: record.id,
+      fileName: record.fileName,
+      status: record.status,
+      updatedAt: record.updatedAt,
+    }));
   }
 }

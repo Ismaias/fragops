@@ -3,21 +3,28 @@ import {
   ChangeDetectorRef,
   Component,
   EventEmitter,
+  OnInit,
   Output,
 } from '@angular/core';
 import { FragOpsApiService } from '@web/data-access-api';
-import { ApiError, LogImportResult } from '@shared/contracts';
+import {
+  ApiError,
+  LogImportHistoryItem,
+  LogImportHistoryStatus,
+  LogImportResult,
+} from '@shared/contracts';
+import { formatDateTime } from '@shared/utils';
 import { AlertComponent, CardComponent, LoadingComponent } from '@web/ui';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_EXTENSIONS = ['.log', '.txt'];
-const HISTORY_LIMIT = 10;
+const HISTORY_LIMIT = 5;
 
-type ImportHistoryStatus = 'processing' | 'success' | 'error';
+type ImportHistoryStatus = LogImportHistoryStatus | 'processing';
 
 interface ImportHistoryItem {
-  id: number;
-  requestedAt: Date;
+  id: string;
+  requestedAt: string;
   fileName: string;
   status: ImportHistoryStatus;
 }
@@ -29,7 +36,7 @@ interface ImportHistoryItem {
   templateUrl: './upload-widget.component.html',
   styleUrl: './upload-widget.component.scss',
 })
-export class UploadWidgetComponent {
+export class UploadWidgetComponent implements OnInit {
   @Output() uploaded = new EventEmitter<LogImportResult>();
 
   selectedFile: File | null = null;
@@ -43,6 +50,10 @@ export class UploadWidgetComponent {
     private readonly api: FragOpsApiService,
     private readonly cdr: ChangeDetectorRef,
   ) {}
+
+  ngOnInit(): void {
+    this.loadImportHistory();
+  }
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -63,22 +74,17 @@ export class UploadWidgetComponent {
 
     if (!isAcceptedExtension(this.selectedFile.name)) {
       this.errorMessage = 'Formato inválido. Use um arquivo .log ou .txt.';
-      this.addHistoryItem(this.selectedFile.name, 'error');
       this.cdr.markForCheck();
       return;
     }
 
     if (this.selectedFile.size > MAX_FILE_SIZE) {
       this.errorMessage = 'Arquivo excede 10 MB.';
-      this.addHistoryItem(this.selectedFile.name, 'error');
       this.cdr.markForCheck();
       return;
     }
 
-    const historyEntryId = this.addHistoryItem(
-      this.selectedFile.name,
-      'processing',
-    );
+    this.addHistoryItem(this.selectedFile.name, 'processing');
 
     this.loading = true;
     this.errorMessage = '';
@@ -92,69 +98,69 @@ export class UploadWidgetComponent {
           result.matchesInvalid && result.matchesInvalid > 0
             ? `Importação concluída. ${result.matchesProcessed} partida(s) válidas e ${result.matchesInvalid} inválida(s).`
             : `Importação concluída. ${result.matchesProcessed} partida(s) processada(s).`;
-        this.updateHistoryStatus(historyEntryId, 'success');
         this.uploaded.emit(result);
+        this.loadImportHistory();
         this.cdr.markForCheck();
       },
       error: (error: ApiError) => {
         this.loading = false;
         this.errorMessage = error.message;
-        this.updateHistoryStatus(historyEntryId, 'error');
+        this.loadImportHistory();
         this.cdr.markForCheck();
       },
     });
   }
 
-  formatDate(value: Date): string {
-    return new Intl.DateTimeFormat('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(value);
+  formatDate(value: string): string {
+    return formatDateTime(value);
   }
 
   getStatusLabel(status: ImportHistoryStatus): string {
     switch (status) {
-      case 'success':
+      case 'processed':
         return 'Concluído';
-      case 'error':
+      case 'failed':
         return 'Erro';
+      case 'skipped':
+        return 'Ignorado';
       default:
         return 'Processando';
     }
   }
 
-  private addHistoryItem(
-    fileName: string,
-    status: ImportHistoryStatus,
-  ): number {
+  getStatusClass(status: ImportHistoryStatus): string {
+    return `upload-history__status upload-history__status--${status}`;
+  }
+
+  private addHistoryItem(fileName: string, status: ImportHistoryStatus): void {
     this.historySequence += 1;
 
     this.historyItems = [
       {
-        id: this.historySequence,
-        requestedAt: new Date(),
+        id: `local-${this.historySequence}`,
+        requestedAt: new Date().toISOString(),
         fileName,
         status,
       },
       ...this.historyItems,
     ].slice(0, HISTORY_LIMIT);
-
-    return this.historySequence;
   }
 
-  private updateHistoryStatus(id: number, status: ImportHistoryStatus): void {
-    this.historyItems = this.historyItems.map((item) => {
-      if (item.id !== id) {
-        return item;
-      }
-
-      return {
-        ...item,
-        status,
-      };
+  private loadImportHistory(): void {
+    this.api.listImportHistory(HISTORY_LIMIT).subscribe({
+      next: (items: LogImportHistoryItem[]) => {
+        this.historyItems = items.map((item) => ({
+          id: item.id,
+          requestedAt: item.requestedAt,
+          fileName: item.fileName,
+          status: item.status,
+        }));
+        this.cdr.markForCheck();
+      },
+      error: (error: ApiError) => {
+        this.errorMessage = error.message;
+        this.cdr.markForCheck();
+      },
     });
   }
 }

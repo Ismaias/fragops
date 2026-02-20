@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
+  ImportedFileHistoryRecord,
   IImportedFileRepository,
   UpsertImportedFileInput,
   UpsertImportedFileResult,
@@ -13,6 +14,7 @@ interface ImportedFileState {
   sizeBytes: number;
   status: 'processed' | 'failed' | 'skipped';
   processedAt: Date | null;
+  updatedAt: Date;
 }
 
 @Injectable()
@@ -20,7 +22,10 @@ export class InMemoryImportedFileRepository implements IImportedFileRepository {
   private readonly recordsById = new Map<string, ImportedFileState>();
   private readonly fileHashToId = new Map<string, string>();
 
-  async upsertByHash(input: UpsertImportedFileInput): Promise<UpsertImportedFileResult> {
+  async upsertByHash(
+    input: UpsertImportedFileInput,
+  ): Promise<UpsertImportedFileResult> {
+    const now = new Date();
     const existingId = this.fileHashToId.get(input.fileHash);
 
     if (existingId) {
@@ -31,6 +36,7 @@ export class InMemoryImportedFileRepository implements IImportedFileRepository {
         existing.sizeBytes = input.sizeBytes;
         existing.status = 'failed';
         existing.processedAt = null;
+        existing.updatedAt = now;
       }
 
       return { id: existingId };
@@ -44,6 +50,7 @@ export class InMemoryImportedFileRepository implements IImportedFileRepository {
       sizeBytes: input.sizeBytes,
       status: 'failed',
       processedAt: null,
+      updatedAt: now,
     };
 
     this.recordsById.set(id, state);
@@ -61,6 +68,7 @@ export class InMemoryImportedFileRepository implements IImportedFileRepository {
 
     state.status = 'processed';
     state.processedAt = processedAt;
+    state.updatedAt = new Date();
   }
 
   async markFailed(id: string): Promise<void> {
@@ -72,5 +80,19 @@ export class InMemoryImportedFileRepository implements IImportedFileRepository {
 
     state.status = 'failed';
     state.processedAt = null;
+    state.updatedAt = new Date();
+  }
+
+  async listRecent(limit: number): Promise<ImportedFileHistoryRecord[]> {
+    const records = [...this.recordsById.values()]
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+      .slice(0, limit);
+
+    return records.map((record) => ({
+      id: record.id,
+      fileName: record.fileName,
+      status: record.status,
+      updatedAt: record.updatedAt,
+    }));
   }
 }

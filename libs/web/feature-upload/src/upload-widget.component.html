@@ -53,7 +53,7 @@
     <h3>Histórico de Importações</h3>
 
     @if (historyItems.length === 0) {
-      <p class="upload-history__empty">Nenhuma importação nesta sessão.</p>
+      <p class="upload-history__empty">Nenhuma importação encontrada.</p>
     }
 
     @if (historyItems.length > 0) {
@@ -68,16 +68,11 @@
           </thead>
           <tbody>
             @for (item of historyItems; track item.id) {
-              <tr>
+              <tr data-testid="upload-history-row">
                 <td>{{ formatDate(item.requestedAt) }}</td>
                 <td>{{ item.fileName }}</td>
                 <td>
-                  <span
-                    [class]="
-                      'upload-history__status upload-history__status--' +
-                      item.status
-                    "
-                  >
+                  <span [class]="getStatusClass(item.status)">
                     {{ getStatusLabel(item.status) }}
                   </span>
                 </td>
