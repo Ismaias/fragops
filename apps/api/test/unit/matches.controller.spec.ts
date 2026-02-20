@@ -22,6 +22,41 @@ describe('MatchesController', () => {
     controller = new MatchesController(matchQueryService, rankingQueryService);
   });
 
+  it('uses default pagination with limit 10 when query params are missing', async () => {
+    await controller.listMatches({} as never);
+
+    expect(matchQueryService.listMatches).toHaveBeenCalledWith(
+      1,
+      10,
+      expect.objectContaining({
+        matchId: undefined,
+        status: undefined,
+      }),
+    );
+    expect(matchQueryService.countMatches).toHaveBeenCalledWith(
+      expect.objectContaining({
+        matchId: undefined,
+        status: undefined,
+      }),
+    );
+  });
+
+  it('uses provided pagination values when query params are valid', async () => {
+    await controller.listMatches({
+      page: 2,
+      limit: 15,
+    } as never);
+
+    expect(matchQueryService.listMatches).toHaveBeenCalledWith(
+      2,
+      15,
+      expect.objectContaining({
+        matchId: undefined,
+        status: undefined,
+      }),
+    );
+  });
+
   it('returns not found when match does not exist', async () => {
     matchQueryService.getMatchById.mockResolvedValue(null);
 

@@ -8,6 +8,7 @@ export interface UpsertImportedFileInput {
 
 export interface UpsertImportedFileResult {
   id: string;
+  shouldProcess: boolean;
 }
 
 export interface ImportedFileHistoryRecord {

@@ -48,6 +48,8 @@ describe('Log processing integration', () => {
         expect.objectContaining({ matchId: '101' }),
       ]),
     );
+    expect(matches[0]).toEqual(expect.objectContaining({ matchId: '101' }));
+    expect(matches[1]).toEqual(expect.objectContaining({ matchId: '100' }));
   });
 
   it('returns ordered ranking for a valid match', async () => {

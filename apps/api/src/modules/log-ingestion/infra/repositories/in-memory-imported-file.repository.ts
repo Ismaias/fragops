@@ -30,16 +30,17 @@ export class InMemoryImportedFileRepository implements IImportedFileRepository {
 
     if (existingId) {
       const existing = this.recordsById.get(existingId);
+      const shouldProcess = existing?.status !== 'processed';
 
       if (existing) {
         existing.fileName = input.fileName;
         existing.sizeBytes = input.sizeBytes;
-        existing.status = 'failed';
-        existing.processedAt = null;
+        existing.status = shouldProcess ? 'failed' : 'skipped';
+        existing.processedAt = shouldProcess ? null : existing.processedAt;
         existing.updatedAt = now;
       }
 
-      return { id: existingId };
+      return { id: existingId, shouldProcess };
     }
 
     const id = `imp_${randomUUID()}`;
@@ -56,7 +57,7 @@ export class InMemoryImportedFileRepository implements IImportedFileRepository {
     this.recordsById.set(id, state);
     this.fileHashToId.set(input.fileHash, id);
 
-    return { id };
+    return { id, shouldProcess: true };
   }
 
   async markProcessed(id: string, processedAt: Date): Promise<void> {

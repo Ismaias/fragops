@@ -19,7 +19,7 @@ describe('MatchesListComponent', () => {
       },
     ],
     page: 1,
-    limit: 20,
+    limit: 10,
     total: 1,
   };
 
@@ -39,7 +39,7 @@ describe('MatchesListComponent', () => {
 
     expect(apiSpy.listMatches).toHaveBeenCalledWith({
       page: 1,
-      limit: 20,
+      limit: 10,
     });
   });
 
@@ -56,7 +56,7 @@ describe('MatchesListComponent', () => {
 
     expect(apiSpy.listMatches).toHaveBeenLastCalledWith({
       page: 1,
-      limit: 20,
+      limit: 10,
       matchId: '100',
     });
 
@@ -72,5 +72,40 @@ describe('MatchesListComponent', () => {
     component.selectMatch(response.items[0]);
 
     expect(emitSpy).toHaveBeenCalledWith(response.items[0]);
+  });
+
+  it('keeps matches sorted by startedAt desc when API response is unsorted', () => {
+    apiSpy.listMatches.mockReturnValue(
+      of({
+        items: [
+          {
+            matchId: '100',
+            players: 2,
+            startedAt: '2025-01-01T10:00:00.000Z',
+            endedAt: '2025-01-01T10:05:00.000Z',
+            status: 'valid' as const,
+          },
+          {
+            matchId: '101',
+            players: 4,
+            startedAt: '2025-01-01T11:00:00.000Z',
+            endedAt: '2025-01-01T11:05:00.000Z',
+            status: 'valid' as const,
+          },
+        ],
+        page: 1,
+        limit: 10,
+        total: 2,
+      }),
+    );
+
+    const fixture = TestBed.createComponent(MatchesListComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.response.items.map((item) => item.matchId)).toEqual([
+      '101',
+      '100',
+    ]);
   });
 });

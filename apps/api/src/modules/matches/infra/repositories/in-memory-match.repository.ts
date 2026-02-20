@@ -6,9 +6,7 @@ import { IMatchRepository } from '@/modules/matches/domain/ports/i-match.reposit
 export class InMemoryMatchRepository implements IMatchRepository {
   private readonly matches = new Map<string, Match>();
 
-  async replaceAll(matches: Match[]): Promise<void> {
-    this.matches.clear();
-
+  async upsertMany(matches: Match[]): Promise<void> {
     for (const match of matches) {
       this.matches.set(match.getId(), match);
     }

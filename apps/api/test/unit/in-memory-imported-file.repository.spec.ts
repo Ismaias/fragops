@@ -65,4 +65,47 @@ describe('InMemoryImportedFileRepository', () => {
       'second.log',
     ]);
   });
+
+  it('returns shouldProcess false and marks status as skipped when hash is already processed', async () => {
+    const first = await repository.upsertByHash({
+      fileName: 'processed.log',
+      fileHash: 'p'.repeat(64),
+      sizeBytes: 120,
+    });
+    await repository.markProcessed(first.id, new Date('2026-01-01T10:00:00.000Z'));
+
+    const second = await repository.upsertByHash({
+      fileName: 'processed.log',
+      fileHash: 'p'.repeat(64),
+      sizeBytes: 120,
+    });
+
+    expect(second).toEqual({
+      id: first.id,
+      shouldProcess: false,
+    });
+
+    const [record] = await repository.listRecent(1);
+    expect(record.status).toBe('skipped');
+  });
+
+  it('returns shouldProcess true when hash exists but previous status is failed', async () => {
+    const first = await repository.upsertByHash({
+      fileName: 'failed.log',
+      fileHash: 'f'.repeat(64),
+      sizeBytes: 120,
+    });
+    await repository.markFailed(first.id);
+
+    const second = await repository.upsertByHash({
+      fileName: 'failed.log',
+      fileHash: 'f'.repeat(64),
+      sizeBytes: 120,
+    });
+
+    expect(second).toEqual({
+      id: first.id,
+      shouldProcess: true,
+    });
+  });
 });

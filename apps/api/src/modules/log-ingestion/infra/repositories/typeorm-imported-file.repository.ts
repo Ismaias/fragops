@@ -27,11 +27,14 @@ export class TypeOrmImportedFileRepository implements IImportedFileRepository {
     if (existing) {
       existing.fileName = input.fileName;
       existing.sizeBytes = input.sizeBytes;
-      existing.status = ImportedFileStatus.FAILED;
-      existing.processedAt = null;
+      const shouldProcess = existing.status !== ImportedFileStatus.PROCESSED;
+      existing.status = shouldProcess
+        ? ImportedFileStatus.FAILED
+        : ImportedFileStatus.SKIPPED;
+      existing.processedAt = shouldProcess ? null : existing.processedAt;
 
       await repository.save(existing);
-      return { id: existing.id };
+      return { id: existing.id, shouldProcess };
     }
 
     const created = repository.create({
@@ -43,7 +46,7 @@ export class TypeOrmImportedFileRepository implements IImportedFileRepository {
     });
 
     const saved = await repository.save(created);
-    return { id: saved.id };
+    return { id: saved.id, shouldProcess: true };
   }
 
   async markProcessed(id: string, processedAt: Date): Promise<void> {

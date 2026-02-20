@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import { Match } from '@/modules/matches/domain/entities/match.entity';
 import { IMatchRepository } from '@/modules/matches/domain/ports/i-match.repository';
 import { MatchKillEventSnapshot, MatchStatus } from '@/modules/matches/domain/types/match-snapshot';
@@ -16,37 +16,74 @@ import {
 export class TypeOrmMatchRepository implements IMatchRepository {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
-  async replaceAll(matches: Match[]): Promise<void> {
+  async upsertMany(matches: Match[]): Promise<void> {
+    if (matches.length === 0) {
+      return;
+    }
+
     await this.dataSource.transaction(async (manager) => {
-      await manager.query(
-        'TRUNCATE TABLE "kill_events", "match_players", "matches", "players" RESTART IDENTITY CASCADE',
+      const matchSnapshots = matches.map((match) => ({
+        match,
+        snapshot: match.toSnapshot(),
+      }));
+      const externalMatchIds = matchSnapshots.map(
+        ({ snapshot }) => snapshot.matchId,
       );
+
+      const existingMatches = await manager.find(MatchOrmEntity, {
+        where: { externalMatchId: In(externalMatchIds) },
+        select: { id: true },
+      });
+
+      if (existingMatches.length > 0) {
+        await manager.delete(
+          MatchOrmEntity,
+          existingMatches.map(({ id }) => id),
+        );
+      }
 
       const uniqueNicknames = collectUniqueNicknames(matches);
       const playerIdByNormalizedNickname = new Map<string, string>();
 
       if (uniqueNicknames.length > 0) {
-        await manager
-          .createQueryBuilder()
-          .insert()
-          .into(PlayerOrmEntity)
-          .values(
-            uniqueNicknames.map((nickname) => ({
-              nickname,
-              nicknameNormalized: normalizeNickname(nickname),
-            })),
-          )
-          .execute();
+        const normalizedNicknames = uniqueNicknames.map((nickname) =>
+          normalizeNickname(nickname),
+        );
+        const existingPlayers = await manager.find(PlayerOrmEntity, {
+          where: { nicknameNormalized: In(normalizedNicknames) },
+        });
+        const existingNormalizedNicknames = new Set(
+          existingPlayers.map((player) => player.nicknameNormalized),
+        );
+        const playersToInsert = uniqueNicknames.filter(
+          (nickname) =>
+            !existingNormalizedNicknames.has(normalizeNickname(nickname)),
+        );
 
-        const persistedPlayers = await manager.find(PlayerOrmEntity);
+        if (playersToInsert.length > 0) {
+          await manager
+            .createQueryBuilder()
+            .insert()
+            .into(PlayerOrmEntity)
+            .values(
+              playersToInsert.map((nickname) => ({
+                nickname,
+                nicknameNormalized: normalizeNickname(nickname),
+              })),
+            )
+            .execute();
+        }
+
+        const persistedPlayers = await manager.find(PlayerOrmEntity, {
+          where: { nicknameNormalized: In(normalizedNicknames) },
+        });
 
         for (const player of persistedPlayers) {
           playerIdByNormalizedNickname.set(player.nicknameNormalized, player.id);
         }
       }
 
-      for (const match of matches) {
-        const snapshot = match.toSnapshot();
+      for (const { match, snapshot } of matchSnapshots) {
         const matchResult = await manager.insert(MatchOrmEntity, {
           externalMatchId: snapshot.matchId,
           startedAt: new Date(snapshot.startedAt),

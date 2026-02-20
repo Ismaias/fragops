@@ -47,13 +47,13 @@ export class MatchesListComponent implements OnInit, OnChanges, OnDestroy {
 
   query: MatchesQuery = {
     page: 1,
-    limit: 20,
+    limit: 10,
   };
 
   response: MatchesListResponse = {
     items: [],
     page: 1,
-    limit: 20,
+    limit: 10,
     total: 0,
   };
 
@@ -177,7 +177,10 @@ export class MatchesListComponent implements OnInit, OnChanges, OnDestroy {
     this.api.listMatches(this.query).subscribe({
       next: (response) => {
         this.loading = false;
-        this.response = response;
+        this.response = {
+          ...response,
+          items: this.sortByStartedAtDesc(response.items),
+        };
         this.query.page = response.page;
 
         if (this.selectedMatchId) {
@@ -221,5 +224,15 @@ export class MatchesListComponent implements OnInit, OnChanges, OnDestroy {
       clearTimeout(this.searchTimeoutId);
       this.searchTimeoutId = null;
     }
+  }
+
+  private sortByStartedAtDesc(items: MatchSummary[]): MatchSummary[] {
+    return [...items].sort((left, right) => {
+      if (left.startedAt === right.startedAt) {
+        return right.matchId.localeCompare(left.matchId);
+      }
+
+      return right.startedAt.localeCompare(left.startedAt);
+    });
   }
 }

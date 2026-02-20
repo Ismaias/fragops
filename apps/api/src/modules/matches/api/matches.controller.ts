@@ -33,7 +33,7 @@ export class MatchesController {
     total: number;
   }> {
     const page = normalizeInt(query.page, 1);
-    const limit = normalizeInt(query.limit, 20);
+    const limit = normalizeInt(query.limit, 10);
     const filters: MatchFilters = {
       matchId: query.matchId,
       status: query.status,

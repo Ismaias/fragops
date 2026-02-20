@@ -52,10 +52,10 @@ function filterMatches(matches: MatchSnapshot[], filters?: MatchFilters): MatchS
     })
     .sort((left, right) => {
       if (left.startedAt === right.startedAt) {
-        return left.matchId.localeCompare(right.matchId);
+        return right.matchId.localeCompare(left.matchId);
       }
 
-      return left.startedAt.localeCompare(right.startedAt);
+      return right.startedAt.localeCompare(left.startedAt);
     });
 }
 
@@ -79,7 +79,7 @@ function normalizePage(value: number): number {
 
 function normalizeLimit(value: number): number {
   if (!Number.isFinite(value) || value < 1) {
-    return 20;
+    return 10;
   }
 
   return Math.floor(value);

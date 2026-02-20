@@ -15,19 +15,29 @@ describe('GET /api/v1/matches (e2e)', () => {
     await app.close();
   });
 
-  it('lists matches with pagination metadata', async () => {
+  it('lists matches with default pagination and descending date order', async () => {
     const filePath = join(__dirname, 'fixtures/logs/valid-multi-match.log');
 
     await request(getHttpInstance(app)).post('/api/v1/logs/import').attach('file', filePath).expect(200);
 
-    const response = await request(getHttpInstance(app)).get('/api/v1/matches?page=1&limit=20').expect(200);
+    const response = await request(getHttpInstance(app)).get('/api/v1/matches').expect(200);
 
     expect(response.body).toEqual(
       expect.objectContaining({
         items: expect.any(Array),
         page: 1,
-        limit: 20,
+        limit: 10,
         total: expect.any(Number),
+      }),
+    );
+    expect(response.body.items[0]).toEqual(
+      expect.objectContaining({
+        matchId: '101',
+      }),
+    );
+    expect(response.body.items[1]).toEqual(
+      expect.objectContaining({
+        matchId: '100',
       }),
     );
   });
