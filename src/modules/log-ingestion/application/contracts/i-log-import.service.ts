@@ -4,6 +4,7 @@ export interface LogImportResult {
   importId: string;
   status: LogImportStatus;
   matchesProcessed: number;
+  matchesInvalid?: number;
 }
 
 export interface ILogImportService {

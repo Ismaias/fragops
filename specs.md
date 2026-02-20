@@ -462,15 +462,15 @@ Legenda:
 - [x] [P0] Implementar conexão PostgreSQL com TypeORM.
 
 ### M1 - Core de ingestão e ranking por partida
-- [ ] [P0] Implementar `POST /api/v1/logs/import` com upload multipart e limite de 10 MB.
-- [ ] [P0] Implementar parser para múltiplas partidas no mesmo arquivo.
-- [ ] [P0] Implementar regra de kill normal com `frag +1` para killer e `death +1` para vítima.
-- [ ] [P0] Implementar regra de kill por `WORLD` sem frag para killer.
-- [ ] [P0] Implementar limite de 20 jogadores por partida com invalidação da partida.
-- [ ] [P0] Implementar rejeição de partida com inconsistência temporal.
-- [ ] [P0] Implementar cálculo e ordenação de ranking da partida: frags desc, deaths asc, nome asc.
-- [ ] [P0] Implementar `GET /api/v1/matches/:id/ranking`.
-- [ ] [P0] Implementar `GET /api/v1/matches` com paginação e filtro básico.
+- [x] [P0] Implementar `POST /api/v1/logs/import` com upload multipart e limite de 10 MB.
+- [x] [P0] Implementar parser para múltiplas partidas no mesmo arquivo.
+- [x] [P0] Implementar regra de kill normal com `frag +1` para killer e `death +1` para vítima.
+- [x] [P0] Implementar regra de kill por `WORLD` sem frag para killer.
+- [x] [P0] Implementar limite de 20 jogadores por partida com invalidação da partida.
+- [x] [P0] Implementar rejeição de partida com inconsistência temporal.
+- [x] [P0] Implementar cálculo e ordenação de ranking da partida: frags desc, deaths asc, nome asc.
+- [x] [P0] Implementar `GET /api/v1/matches/:id/ranking`.
+- [x] [P0] Implementar `GET /api/v1/matches` com paginação e filtro básico.
 
 ### M2 - Persistência, idempotência e segurança
 - [ ] [P0] Implementar entidades TypeORM: `imported_files`, `matches`, `players`, `match_players`, `kill_events`.
